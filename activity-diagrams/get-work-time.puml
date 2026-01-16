@@ -1,0 +1,37 @@
+@startuml WorkTime
+|Get Worktime|
+|<include>Create Invoice|
+|<extend>Send Payment|
+title Get Worktime
+
+|Get Worktime|
+start
+: Display Worktime Window;
+: Select User;
+: Select Period;
+: Filter Billable Hours;
+: Calculate Worktime;
+
+|<include>Create Invoice|
+: Display Invoice Form;
+: Fill Billing Details;
+
+if (Should Send Payment) then ([no])
+    |Get Worktime|
+    : Close Worktime Window;
+stop
+
+else ([yes])
+    |<extend>Send Payment|
+        : Show Payment Gateway;
+    fork
+        : Save Payment Info;
+    fork again
+        : Log Payment Info;
+    end fork
+        : Process Payment;
+stop
+
+endif
+
+@enduml

@@ -1,0 +1,132 @@
+@startuml ERD
+skinparam classAttributeIconSize 0
+!pragma ratio 0.70
+hide circle
+skinparam linetype ortho
+
+entity User {
+    ID: integer() <<PK>>
+    login: varchar(50)
+    ---
+    name: varchar(50)
+    email: varchar(100)
+    password: varchar(50)
+    phoneNumber: char(9)
+}
+
+entity Employee {
+    userID: integer() <<FK>>
+    ---
+    bankAccount: integer()
+}
+
+entity Manager {
+    employeeID: integer() <<FK>>
+    ---
+}
+
+entity Team {
+    ID: integer() <<PK>>
+    ownerId: integer() <<FK>>
+    ---
+    name: varchar(50)
+    description: text()
+}
+
+entity EmployeeTeam {
+    employeeID: integer() <<FK>>
+    teamID: integer() <<FK>>
+    ---
+}
+
+' This model breaks 2NF because "categoryName" depends only on "category" (part of the composite primary key), 
+' not on the entire composite primary key ("ID" and "category").
+entity Task {
+    ID: integer() <<PK>> ' Part of composite primary key
+    category: integer() <<PK>> ' Part of composite primary key
+    ---
+    internalNumber: integer()
+    title: varchar(100)
+    description: text()
+    startDate: date()
+    dueDate: date()
+    timeEstimate: timestamp
+    timeClocked: timestamp
+    budget: integer()
+    categoryName: varchar(50) ' Breaks 2NF
+}
+
+entity Template {
+    ID: integer() <<PK>>
+    creator: integer() <<FK>>
+    assignedTo: integer() <<FK>>
+    reviewedBy: integer() <<FK>>
+    ---
+    title: varchar(100)
+    description: text()
+    startDate: date()
+    dueDate: date()
+    timeEstimate: timestamp
+    timeClocked: timestamp
+    budget: integer()
+    status: integer() <<FK>>
+    category: integer() <<FK>>
+    severity: integer() <<FK>>
+}
+
+entity Report {
+    ID: integer() <<PK>>
+    taskId: integer() <<FK>>
+    generatedBy: integer() <<FK>>
+    ---
+    content: text()
+}
+
+entity Notification {
+    ID: integer() <<PK>>
+    type: integer() <<FK>>
+    ---
+    content: text()
+    taskId: integer() <<FK>>
+    userId: integer() <<FK>>
+}
+
+entity TaskStatusEnum {
+    ID: integer() <<PK>>
+    name: varchar(50)
+}
+
+entity TaskCategoryEnum {
+    ID: integer() <<PK>>
+    name: varchar(50)
+}
+
+entity TaskSeverityEnum {
+    ID: integer() <<PK>>
+    name: varchar(50)
+}
+
+User ||-left-|| Employee
+Employee ||--|| Manager
+
+Team }o--|| EmployeeTeam
+EmployeeTeam ||--o{ Employee
+Team }|--o{ Task
+
+Task ||--o| Employee
+Task ||--|| Manager
+Task ||--o| Template
+Task ||--o| Report
+Task ||--o| Notification
+
+Template }o--|| Employee
+
+Report }o--|| Employee
+Notification }o--|| User
+Notification }o--|| Task
+
+TaskStatusEnum ||--o{ Task
+TaskCategoryEnum ||--o{ Task
+TaskSeverityEnum ||--o{ Task
+
+@enduml

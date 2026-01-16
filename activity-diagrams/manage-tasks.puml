@@ -1,0 +1,75 @@
+@startuml ManageTasks
+|<extend>Create task from template|
+|Manage Tasks|
+
+title Task Management Flow
+
+|Manage Tasks|
+start
+:Display Task Management Window;
+if (Create Task?) then
+    -> [yes];
+    :Create new Task;
+    if (Create from Template?) then ([yes])
+        |<extend>Create task from template|
+        :Create task from template;
+        
+        repeat
+            :Fill in missing field;
+        repeat while (All missing fields filled?) is ([no]) not ([yes])
+        
+    else ([no])
+        |Manage Tasks|
+        :Create new blank task;
+            fork
+                :Fill task's Name;
+            fork again
+                :Fill task's Deadline;
+            fork again
+                :Fill task's Assignee;
+            fork again
+                :Fill task's Reviewer;
+            fork again
+                :Fill task's Budget;
+            fork again
+                :Fill task's Priority;
+            fork again
+                :Fill task's Severity;
+            end fork
+    endif
+    :Save new Task;
+    stop
+else ([no])
+    repeat
+        :Choose task;
+    repeat while (Error selecting task?) is ([yes]) not ([no])
+
+    if (Choose Operation) then
+        -> [update];
+        :Update Task;
+        fork
+            :Update task's Name;
+        fork again
+            :Update task's Deadline;
+        fork again
+            :Update task's Assignee;
+        fork again
+            :Update task's Reviewer;
+        fork again
+            :Update task's Budget;
+        fork again
+            :Update task's Priority;
+        fork again
+            :Update task's Severity;
+        end fork
+        :Save updated Task;
+        stop
+
+    else (Delete Task?)
+        -> [delete];
+        :Confirm Deletion;
+        :Delete Task;
+        stop
+    endif
+endif
+@enduml

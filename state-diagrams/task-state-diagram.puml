@@ -1,0 +1,26 @@
+@startuml StateDiagram
+state "Task Deleted" as TaskDeleted
+
+
+[*] --> severityLow
+
+state severityLow{
+    [*] --> Open : Task(title, description, startDate, dueDate, timeEstimate, budget assignee, reviewer, category), Task(template)
+    Open --> InProgress: changeStatus(TaskStatusEnum.IN_PROGRESS)
+    InProgress: entry/ TaskNotificationPublisher sends status change-related Notification to all listeners
+    
+}
+InProgress --> Completed: changeStatus(TaskStatusEnum.COMPLETED)
+Completed --> TaskDeleted: after(2 years)
+
+severityLow --> severityHigh: [currentDate > dueDate] / changeSeverity(TaskSeverityEnum.HIGH)
+state severityHigh{
+    [*] --> TaskDeadlineExceeded
+    TaskDeadlineExceeded: exit/ TaskNotificationPublisher sends deadline-related Notification to all listeners
+    TaskDeadlineExceeded --> TaskDeadlineExceeded: after(1 day)
+}
+severityHigh --> Completed: changeStatus(TaskStatusEnum.COMPLETED)
+severityLow --> TaskDeleted: deleteTask(Task.ID)
+TaskDeleted --> [*]
+
+@enduml

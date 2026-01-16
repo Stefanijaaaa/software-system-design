@@ -1,0 +1,104 @@
+@startuml TaskObjectDiagram
+
+skinparam Linetype ortho
+
+object "task : Task" as task {
+    ID = 1
+    internalNumber = 1001
+    title = "Create Object Diagram"
+    startDate = Date(1.9.2024)
+    dueDate = Date(20.12.2024)
+    description = "Create Object Diagram based on the Design Class Diagram."
+    timeEstimate = 6
+    timeClocked = 60
+    budget = 1000
+    status= TaskStatusEnum.COMPLETED
+    severity = TaskSeverityEnum.MEDIUM
+    category = TaskCategoryEnum.FEATURE
+}
+
+object "pb007Homework : Template" as template {
+    ' null value are not written down
+    ID = 1
+    title = "PB007 Task Template"
+    description = "Create Object Diagram for PB007 HW"
+    timeEstimate = 6
+    budget = 1000
+}
+
+object "employeeOne : Employee" as employee1 {
+    ID = 1
+    name = "Employee One"
+    email = "employeeone@gmail.com"
+    login = "login"
+    password = "1111"
+    phoneNumber = "+421 000 000 000"
+    bankAccount = 123456789
+}
+
+object "employeeTwo : Employee" as employee2 {
+    ID = 2
+    name = "Employee Two"
+    email = "employeetwo@gmail.com"
+    login = "xlogin"
+    password = "1111"
+    phoneNumber = "+420 111 000 000"
+    bankAccount = 987654321
+}
+
+object "employeeThree : Employee" as employee3 {
+    ID = 3
+    name = "Employee Three"
+    email = "employeethree@gmail.com"
+    login = "ylogin"
+    password = "1111"
+    phoneNumber = "+420 111 000 111"
+    bankAccount = 192837465
+}
+
+object "tutorMatej : Manager" as manager {
+    ID = 0
+    name = "Manager Manager"
+    email = "manager@gmail.com"
+    login = "xmanager"
+    password = "1111"
+    phoneNumber = "+420 111 111 111"
+    bankAccount = 090908871
+}
+
+object "team : Team" as team {
+    ID = 666
+    name = "Development Team"
+    description = "Handles all PB007 HW"
+}
+
+object "notification : Notification" as notification {
+    type = NotificationEnumType.TASK_STATUS_CHANGE
+    content = "Task status updated to IN_PROGRESS"
+}
+
+task -- template : created from >
+template -- manager : created by >
+task -- manager : supervises <
+team -- task : manages >
+
+manager -- team : leads >
+manager -- team : created by <
+manager -- task : supervises >
+
+task -- employee1 : assigned to >
+task -- employee2 : assigned to >
+task -- employee3 : assigned to >
+
+task -- manager : created by >
+task -- team : assigned to team >
+employee1 -- team : belongs to >
+employee2 -- team : belongs to >
+employee3 -- team : belongs to >
+employee1 -- team : team member <
+employee2 -- team : team member <
+employee3 -- team : team member <
+
+task -- notification : notifications >
+
+@enduml

@@ -1,0 +1,44 @@
+@startuml SetupNotifications
+' Set up Notifications for certain empoloyee
+actor ": User" as User
+participant ":UserVector" as UserVector
+participant "employee : Employee" as Employee
+participant "task: Task" as Task
+
+activate User
+activate UserVector
+User -> UserVector: 1. employee = get(1)
+loop for employee in users
+    activate Employee
+    UserVector -> Employee: 1.1 id = getID()
+    Employee --> UserVector: 1.2 id
+    break id == 1
+        UserVector -> UserVector: 1.3 employee = employee
+    end
+    deactivate Employee
+end
+UserVector --> User: 1.4 employee
+deactivate UserVector
+activate Employee
+opt employee != null 
+    User -> Employee: 2. newNotification = setDeadlineNotification(9, 20.12.2024)
+    Employee -> Employee: 2.1 newNotification = null
+    loop task in assigned to 
+        activate Task
+        Employee -> Task: 2.2 id = getID()
+        Task --> Employee: 2.3 id
+        break id == 9
+            Employee -> Task: 2.4  newNotification = setDeadlineNotification(20.12.2024)
+            create "notification : Notification" as Notification
+            Task --> Notification: 2.5 newNotification = Notification(TASK_DEADLINE_MET, "20.12.2024")
+            activate Notification
+            Notification --> Task: 2.6 newNotification
+            deactivate Notification
+            Task -> Task : 2.7 notifications.add(newNotification)
+        end
+        Task --> Employee: 2.8 newNotification
+    end
+    deactivate Task
+    Employee --> User: 2.9 newNotification
+end
+@enduml

@@ -1,0 +1,32 @@
+@startuml CTSequenceDiagram
+actor ": User" as User
+participant ":TaskVector" as TaskVector
+participant "template : Template" as Template
+
+activate User
+alt  createFromTemplate
+    User -> TaskVector : 1. createFromTemplate(templateID)
+activate TaskVector
+    TaskVector -> TaskVector : 1.1 newTask = null
+    loop for template in templates
+        TaskVector -> Template : 1.2 currID = getID()
+        Template --> TaskVector : 1.3 currID
+        break templateID == currID
+            create "newTaskfromTemplate : Task " as newTaskT
+            TaskVector --> newTaskT : 1.4 newTask = Task(template)
+            newTaskT --> TaskVector: 1.5 newTask
+        end
+    end
+    
+
+else createTask
+    User -> TaskVector: 1. createTask(userID, title, description, start date, deadline, estimated, budget, assignee, reviewer, category)
+    create "newTask : Task " as newTask
+    TaskVector --> newTask : 1.1 newTask = Task(title, description, start date, deadline, estimated, budget, assignee, reviewer, category)
+    newTask --> TaskVector: 1.2 newTask
+end
+deactivate newTask
+TaskVector -> TaskVector: 2.8 tasks.add(newTask)
+TaskVector --> User : 2.9 newTask
+
+@enduml

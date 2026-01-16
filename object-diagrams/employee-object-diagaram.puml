@@ -1,0 +1,107 @@
+@startuml EmployeeObjectDiagram
+
+skinparam Linetype ortho
+
+object "stefi : Employee" as employee1 {
+    ID = 1
+    name = "Stefanija Atanasova"
+    login = "xstefi"
+    password = "1111"
+    email = "stefanija@gmail.com"
+    phoneNumber = "+421 000 000 000"
+    bankAccount = 123456789
+}
+
+object "sequenceDiagram : Task" as task1 {
+    ID = 0
+    title = "Sequence Diagram"
+    description = "Create a Sequence Diagram for Task Manager"
+    status = TaskStatusEnum.AWAITING_PROCESSING
+    timeEstimate = 6
+    timeClocked = 60
+    budget = 500
+    startDate = Date(1.9.2024)
+    dueDate = Date(20.12.2024)
+    category = TaskCategoryEnum.FEATURE
+    severity = TaskSeverityEnum.LOW
+}
+
+object "useCase Diagram : Task" as task2 {
+    ID = 1
+    title = "Update Use Case Diagram"
+    description = "Update the Use Case Diagram for version 2.0"
+    status = TaskStatusEnum.IN_PROGRESS
+    startDate = Date(1.9.2024)
+    dueDate = Date(20.12.2024)
+    timeEstimate = 6
+    timeClocked = 60
+    budget = 300
+    category = TaskCategoryEnum.DOCUMENTATION
+    severity = TaskSeverityEnum.MEDIUM
+}
+
+object "deleteObsoleteTasks : Task" as task3 {
+    ID = 2
+    title = "Delete Obsolete Tasks"
+    description = "Remove outdated or completed tasks from the system"
+    status = TaskStatusEnum.AWAITING_PROCESSING 
+    timeEstimate = 6
+    timeClocked = 60
+    startDate = Date(1.9.2024)
+    dueDate = Date(20.12.2024)
+    budget = 200
+    category = TaskCategoryEnum.BUG
+    severity = TaskSeverityEnum.HIGH
+}
+
+object "manager : Manager" as manager1 {
+    ID = 0
+    name = "Manager manager"
+    email = "manager@gmail.com"
+    login = "manager"
+    password = "1111"
+    phoneNumber = "+420 111 111 111"
+    bankAccount = 90908871
+}
+
+object "pb007 : Team" as team {
+    ID = 20
+    name = "PB007"
+    description = "Creates MIB project"
+}
+
+object "Monthly Report : Report" as report1 {
+    ID = 101
+    type = "Monthly Report"
+    message = "Summary of progress for December"
+}
+
+object "pb007TaskTemplate : Template" as template1 {
+    ID = 201
+    title = "Object Diagram"
+    content = "PB007 Task Template"
+}
+
+
+object "deadlineAlert : Notification" as notification1 {
+    ID = 301
+    type = "TASK_DEADLINE_MET"
+    content = "Task1 is due in 2 days"
+}
+
+notification1 -- employee1 : "sends to >"
+employee1 -- task1 : "assigned to >"
+employee1 -- task2 : "assigned to >"
+employee1 -- task3 : "assigned to >"
+team -- manager1 : "leads <"
+team -- employee1 : "team member >"
+employee1 -- team : "belongs to >"
+employee1 -- report1 : "generated >"
+template1 -- employee1 : "created by >"
+team -- task1 : "manages >"
+team -- task2 : "manages >"
+team -- task3 : "manages >"
+
+@enduml
+
+

@@ -1,0 +1,28 @@
+@startuml ManageUsers
+actor ": Manager" as Manager
+participant ": UserVector" as UserVector
+participant "employee : Employee" as Employee
+
+activate Manager
+alt Manager Selects "Create New Employee"
+    Manager -> UserVector : 1. createUserEmployee("Stefi", "student@fi.muni.cz", "0909123456", "CZ0910003450034")
+    create "newEmployee: Employee" as newEmployee
+    UserVector --> newEmployee : 1.1 user = Employee("Stefi", "student@fi.muni.cz", "0909123456", "CZ0910003450034"
+    UserVector -> UserVector: 1.2 users.add(user)
+    UserVector --> Manager : 1.3 user
+else Manager Selects "Update Existing Employee"
+    Manager -> UserVector : 1. updateEmployee(0, "Stefi", "student@fi.muni.cz", "0909123456", "CZ0910003450034")
+    loop for employee in employees
+        UserVector -> Employee : 1.1 id = getID()
+        activate Employee
+        break id == 0
+            UserVector -> Employee : 1.2 setContactInfo("Stefi", "student@fi.muni.cz", "0909123456", "CZ0910003450034")
+            Employee -> Employee : 1.2.1 name = "Stefi"
+            Employee -> Employee : 1.2.2 email = "student@fi.muni.cz"
+            Employee -> Employee : 1.2.3 number = "0909123456"
+            Employee --> UserVector : 1.3
+        end
+    end 
+    UserVector --> Manager : 1.4
+end
+@enduml

@@ -1,0 +1,105 @@
+@startuml UseCases
+
+!pragma ratio 0.8
+skinparam usecase {
+    BackgroundColor LightYellow
+}
+
+left to right direction
+
+' Actors:
+actor "Unregistered User" as unregisteredUser
+actor "Employee" as user
+actor "Manager" as manager
+actor "Accountant" as accountant
+actor "Bank" as bank
+actor "Time" as time
+
+' System boundary:
+rectangle "MIBIS" as mibisSystem {
+    usecase "List team details" as listTeamDetails
+    usecase crudTasks[
+    Manage tasks
+    ---
+    <b>Extension Point
+    Create Task From Template
+    ]
+    usecase "Send report" as sendReport
+    usecase "Create template" as createTemplate
+    usecase "Load Template" as loadTemplate
+    usecase filterTasks[
+    "Filter tasks"
+    ---
+    <b>Extension Point
+    Find Tasks Exceeding Budget
+    ]
+    usecase "Log in/out" as loginLogout
+    usecase setupNotifications [
+    Set Up Notifications
+    ---
+    <b> Extension Point
+    Set Deadline Notification
+    Set Budget Excess Notification
+    ]
+    usecase "Set Deadline Notification" as taskDeadlineNotification
+    usecase "Set Budget Excess Notification" as taskBudgetNotification
+    usecase checkTaskDeadlines[
+        Check Task Deadlines
+        ---
+        <b> Extension Point
+        Exceeds deadline
+    ]
+    usecase "Send Notification" as sendNotification
+    usecase "Find Tasks Exceeding Budget" as findExceedingTasks
+    usecase "Manage time estimate" as crudTimeEstimate
+    usecase "Manage users" as crudUsers
+    usecase "Assign tasks" as assignTasks
+    usecase "Work with reports" as workWithReports
+    usecase getWorkTime[
+        Get Work Time
+        ---
+        <b> Extension Point
+        Send Payment
+    ]
+    usecase "Send payment" as sendPayment
+    usecase "Create Invoice" as createInvoice
+}
+
+' Associations between actors and use cases:
+unregisteredUser -- listTeamDetails
+
+user -- crudTasks
+crudTasks <-- loadTemplate : <<extend>>
+user -- sendReport
+user -- createTemplate
+user -- filterTasks
+user -- loginLogout
+user -- setupNotifications
+user <|-- manager
+
+filterTasks <-- findExceedingTasks : <<extend>>
+setupNotifications <-- taskDeadlineNotification : <<extend>>
+setupNotifications <-- taskBudgetNotification: <<extend>>
+' usecase "Check Task Deadlines" as checkTaskDeadlines : <<extend>>
+
+manager -- crudTimeEstimate
+manager -- crudUsers
+manager -- assignTasks
+manager -- workWithReports
+
+accountant -- getWorkTime
+getWorkTime <-- sendPayment: <<extend>>
+
+sendPayment --> bank : "Process payment"
+sendPayment --> createInvoice: <<include>>
+
+time -up- checkTaskDeadlines
+checkTaskDeadlines <-left- sendNotification : <<extend>>
+sendNotification -> user
+
+bank -[hidden]left- time
+taskDeadlineNotification -[hidden]down-time
+sendNotification -[hidden]up- loadTemplate
+
+
+@enduml
